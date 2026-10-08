@@ -38,7 +38,7 @@
 
 # 1. Introducción
 
-El viaje de Chihiro: Caos en la Casa de Baños será un videojuego cooperativo 2D con vista top-down, centrado en la gestión de tiempo y la coordinación entre dos jugadores. Inspirado en dinámicas de juegos como Overcooked, los jugadores deberán atender espíritus dentro de una casa de baños, preparar combinaciones de agua termal y esencias, transportar cubos, activar calderas y limpiar tinas antes de que se agote el tiempo. La experiencia estará pensada para jugarse en red local (LAN), obligando a ambos jugadores a comunicarse y dividir tareas para superar cada nivel.
+El viaje de Chihiro: Caos en la Casa de Baños será un videojuego cooperativo 2D con vista top-down, centrado en la gestión de tiempo y la coordinación entre dos jugadores. Inspirado en dinámicas de juegos como Overcooked, los jugadores deberán atender espíritus dentro de una casa de baños, preparar combinaciones de agua termal y esencias, transportar baldes, activar calderas y limpiar tinas antes de que se agote el tiempo. La experiencia estará pensada para jugarse en red local (LAN), obligando a ambos jugadores a comunicarse y dividir tareas para superar cada nivel.
 
 ## 1.1 Objetivo
 
@@ -75,9 +75,9 @@ El alcance mínimo representa la versión funcional y cerrada del juego que el e
 - Transporte de baldes o recursos de un punto a otro del mapa.
 - Limpieza de tina luego de cada atención para habilitar el espacio al siguiente espíritu.
 - Temporizador de nivel visible en pantalla para ambos jugadores.
-- Puntaje o conteo de encargos completados durante el nivel.
-- Condición de victoria: completar una cantidad mínima de encargos antes de que finalice el tiempo (por ejemplo, 8 encargos).
-- Condición de derrota: que el tiempo llegue a cero sin haber alcanzado la cantidad mínima de encargos requeridos.
+- Puntaje o conteo de pedidos completados durante el nivel.
+- Condición de victoria: completar una cantidad mínima de pedidos antes de que finalice el tiempo (por ejemplo, 8 pedidos).
+- Condición de derrota: que el tiempo llegue a cero sin haber alcanzado la cantidad mínima de pedidos requeridos.
 - Sincronización de posiciones, objetos y acciones entre ambos jugadores.
 - Pantalla de resultado final con el puntaje obtenido.
 
@@ -116,7 +116,7 @@ La división entre los protocolos TCP y UDP se organizará según la naturaleza 
 | **Datos por TCP (transmisión confiable)** | **Datos por UDP (tiempo real)** |
 | --- | --- |
 | Conexión inicial del cliente al servidor. | Posición y movimiento de los jugadores. |
-| Inicio de partida (ambos jugadores listos). | Posición de objetos transportados (cubos, sales). |
+| Inicio de partida (ambos jugadores listos). | Posición de objetos transportados (balde, sales). |
 | Fin de partida (victoria o derrota). | Actualización continua de los temporizadores visibles. |
 | Creación y asignación de pedidos de espíritus. | Estado rápido de acciones: cargar, soltar, mover. |
 | Aparición de nuevos clientes espirituales. | Notificaciones de suciedad o limpieza de tinas. |
@@ -155,9 +155,9 @@ El desarrollo se abordará construyendo el motor de juego sobre la biblioteca li
 
 Al comenzar una partida, ambos jugadores inician sus respectivas instancias cliente. El jugador que actúa como anfitrión ejecuta, además, la aplicación servidor. Una vez establecida la conexión TCP, ambos clientes ven la misma pantalla de juego en tiempo real: el mapa de la casa de baños desde arriba, las tinas disponibles, el almacén de recursos, las calderas, el HUD con los pedidos activos, el temporizador del nivel y el puntaje actual.
 
-Cada jugador controla su propio personaje de forma independiente con el teclado. Los dos personajes se desplazan libremente por el mapa y pueden tomar objetos del escenario: sales del almacén, cubos de agua caliente de la caldera y utensilios de limpieza. Los jugadores también pueden pasarse ítems entre sí para dividir las tareas de forma eficiente.
+Cada jugador controla su propio personaje de forma independiente con el teclado. Los dos personajes se desplazan libremente por el mapa y pueden tomar objetos del escenario: sales del almacén, baldes de agua caliente de la caldera y utensilios de limpieza. Los jugadores también pueden pasarse ítems entre sí para dividir las tareas de forma eficiente.
 
-Cuando aparece un espíritu en una tina, se genera un pedido visible en el HUD para ambos jugadores. El pedido indica qué combinación de agua y esencias necesita el espíritu. Para completarlo, uno de los jugadores debe activar la palanca de caldera correcta mientras el otro busca las sales en el almacén. Luego, el agua caliente se carga en un cubo y se transporta hasta la tina. Si la entrega es correcta, el espíritu se retira y suma al puntaje; si el pedido falla o el tiempo individual expira, se registra como encargo fallido.
+Cuando aparece un espíritu en una tina, se genera un pedido visible en el HUD para ambos jugadores. El pedido indica qué combinación de agua y esencias necesita el espíritu. Para completarlo, uno de los jugadores debe activar la palanca de caldera correcta mientras el otro busca las sales en el almacén. Luego, el agua caliente se carga en un balde y se transporta hasta la tina. Si la entrega es correcta, el espíritu se retira y suma al puntaje; si el pedido falla o el tiempo individual expira, se registra como pedidos fallido.
 
 Tras atender a cada espíritu, la tina queda sucia y debe limpiarse antes de recibir a un nuevo cliente. La limpieza también es una tarea compartida: un jugador puede estar limpiando mientras el otro atiende otro pedido. La dificultad aumenta progresivamente con cada nivel, incorporando más tinas, más tipos de espíritus y eventos especiales que alteran el flujo habitual de trabajo. Todos los estados relevantes (posiciones, pedidos, temporizadores y puntaje) son sincronizados por el servidor y transmitidos a ambos clientes en tiempo real.
 
@@ -168,7 +168,7 @@ A continuación se describen los módulos y componentes principales del juego:
 | **Módulo / Componente** | **Descripción técnica e implementación** |
 | --- | --- |
 | **Ciclo de gestión - Recepción** | Los espíritus ingresan a las tinas y solicitan combinaciones específicas de agua termal y esencias. Aparece una orden visible en pantalla con íconos del pedido y un temporizador de atención individual. |
-| **Ciclo de gestión - Preparación** | Los jugadores buscan las sales del almacén, activan las palancas de caldera correctas y transportan el agua caliente en cubos hasta la tina correspondiente. Un jugador puede buscar recursos mientras el otro prepara la mezcla. |
+| **Ciclo de gestión - Preparación** | Los jugadores buscan las sales del almacén, activan las palancas de caldera correctas y transportan el agua caliente en baldes hasta la tina correspondiente. Un jugador puede buscar recursos mientras el otro prepara la mezcla. |
 | **Ciclo de gestión - Limpieza** | Una vez que el espíritu es atendido y se retira, los jugadores deben recoger los residuos y fregar la tina para habilitarla para el próximo cliente. Si la tina queda sin limpiar, no podrá asignársele un nuevo espíritu. |
 | **Mecánicas especiales** | Eventos climáticos o de peligro temporales, como la llegada del Espíritu del Hedor, que ralentiza a los jugadores cercanos y ensucia los pasillos a su paso, lo que exige una limpieza inmediata antes de poder seguir atendiendo nuevos pedidos. (Alcance deseable.) |
 
@@ -247,7 +247,7 @@ A continuación se presentan las referencias visuales y los bocetos preliminares
 
 **Administración de hilos:** el hilo principal de renderizado (render thread) de libGDX no debe bloquearse mientras se esperan paquetes de red. Por ello, la escucha de los sockets TCP y UDP se gestionará en hilos secundarios dedicados (network threads), que depositarán los eventos recibidos en una cola segura para que el hilo de renderizado los consuma en el siguiente ciclo.
 
-**Sistema de audio:** se implementarán pistas de música ambiental oriental, relajante o tensa según el tiempo restante del nivel, junto con efectos de sonido estéreo para acciones como vaciar cubos, caídas o alarmas de tiempo límite. El audio será completamente local en cada cliente: el servidor sincroniza los eventos de juego y cada cliente reproduce los sonidos correspondientes de forma independiente, sin transmitir audio por la red.
+**Sistema de audio:** se implementarán pistas de música ambiental oriental, relajante o tensa según el tiempo restante del nivel, junto con efectos de sonido estéreo para acciones como vaciar baldes, caídas o alarmas de tiempo límite. El audio será completamente local en cada cliente: el servidor sincroniza los eventos de juego y cada cliente reproduce los sonidos correspondientes de forma independiente, sin transmitir audio por la red.
 
 **Nota aclaratoria sobre la propiedad intelectual:** el proyecto utiliza el universo de El viaje de Chihiro únicamente como inspiración temática con fines académicos. No constituye un producto comercial ni reproduce material con derechos de autor protegidos. Los recursos visuales y sonoros serán de elaboración propia o de libre uso.
 
@@ -260,4 +260,4 @@ El proyecto propone los siguientes aportes técnicos, metodológicos y de diseñ
 - **Innovación temática:** traslada las mecánicas frenéticas de la cocina cooperativa a un entorno de mitología y folklore fantástico asiático, adaptando la lógica de “recetas” por “servicios de baño y purificación”. Esta combinación produce una experiencia temáticamente original dentro del género de gestión de tiempo.
 - **Robustez en redes:** implementación práctica de sockets Java puros, con un manejo consciente de la latencia y la pérdida de paquetes mediante la hibridación TCP/UDP, sin depender de librerías externas simplificadas de red.
 - **Optimización de recursos:** demostración del uso eficiente de memoria y texturas en libGDX mediante TextureAtlas y AssetManager, para garantizar tasas de refresco estables en equipos escolares convencionales.
-- **Diseño cooperativo:** el proyecto aporta una experiencia en la que cada jugador depende del otro para completar los encargos a tiempo, lo que obliga a coordinar roles, compartir objetos y resolver tareas simultáneas dentro de un entorno sincronizado en red. La presión de tiempo y la interdependencia entre los jugadores constituyen el núcleo del diseño del juego.
+- **Diseño cooperativo:** el proyecto aporta una experiencia en la que cada jugador depende del otro para completar los pedidos a tiempo, lo que obliga a coordinar roles, compartir objetos y resolver tareas simultáneas dentro de un entorno sincronizado en red. La presión de tiempo y la interdependencia entre los jugadores constituyen el núcleo del diseño del juego.
