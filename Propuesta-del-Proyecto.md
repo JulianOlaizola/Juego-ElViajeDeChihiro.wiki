@@ -261,3 +261,8 @@ El proyecto propone los siguientes aportes técnicos, metodológicos y de diseñ
 - **Robustez en redes:** implementación práctica de sockets Java puros, con un manejo consciente de la latencia y la pérdida de paquetes mediante la hibridación TCP/UDP, sin depender de librerías externas simplificadas de red.
 - **Optimización de recursos:** demostración del uso eficiente de memoria y texturas en libGDX mediante TextureAtlas y AssetManager, para garantizar tasas de refresco estables en equipos escolares convencionales.
 - **Diseño cooperativo:** el proyecto aporta una experiencia en la que cada jugador depende del otro para completar los pedidos a tiempo, lo que obliga a coordinar roles, compartir objetos y resolver tareas simultáneas dentro de un entorno sincronizado en red. La presión de tiempo y la interdependencia entre los jugadores constituyen el núcleo del diseño del juego.
+---
+
+# Documentación de red
+
+[[Documentacion de red]]
